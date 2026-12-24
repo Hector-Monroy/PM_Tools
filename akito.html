@@ -194,6 +194,10 @@
   .bar .label { position:absolute; left:9px; top:0; bottom:0; display:flex; align-items:center; font-size:12px; font-weight:700; color: var(--text-primary); white-space:nowrap; pointer-events:none; }
   .bar.dragging { opacity:0.85; }
 
+  .milestone { position:absolute; top:22px; width:16px; height:16px; margin-left:-8px; background: var(--text-primary); border:2px solid var(--surface-1); border-radius:3px; transform: rotate(45deg); z-index:3; }
+  .milestone-label { position:absolute; top:46px; height:13px; line-height:13px; transform: translateX(-100%); font-size:10.5px; font-weight:700; color: var(--text-primary); white-space:nowrap; z-index:3; pointer-events:none; }
+  .legend-milestone { width:9px; height:9px; margin:0 1px; background: var(--text-primary); border-radius:2px; transform: rotate(45deg); flex-shrink:0; }
+
   table.data-table { width:100%; border-collapse:collapse; font-size:12.5px; }
   table.data-table th, table.data-table td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--grid); }
   table.data-table th { color:var(--text-muted); font-weight:600; font-size:11.5px; text-transform:uppercase; letter-spacing:.02em; }
@@ -242,9 +246,9 @@
             <li><b>En Progreso (0%):</b> Rodrigo Solis o Moises Ernesto Cuca Vas en estado Active; Samuel en estado Active o Resolved.</li>
             <li><b>Nueva (0%):</b> estado New o Design de cualquiera de los tres, y cualquier item sin asignar o asignado a alguien que no es parte del equipo de desarrollo (por ejemplo, quien crea los Features).</li>
           </ul>
-          El % de la barra es el promedio del % de todos los items de esa versión. Cobertura real (17 dic 2026, actualización en vivo a pedido del usuario): Infraestructura 14 items (93%, sin cambios), Gestión de usuarios y roles 35 items (100%, sin cambios), Reportes Conteo Diario y Especial 10 items (0%, todos "New" y sin asignar, sin cambios). El Problema 29441 ("AKITO – Actualizar y estandarizar el listado de tiendas") cambió de Feature padre en Azure DevOps hoy: pasó de Feature 6439 (Consulta de precios) a Feature 15592 (Conteo diario y especial), sin cambiar su estado (sigue sin asignar, New, Nueva 0%). Por ese cambio de Feature, Consulta de precios bajó a 53 items y subió a 98% (antes 54 items, 96%), y Conteo diario y especial subió a 106 items y bajó a 94% (antes 105 items, 95%). Recepción Zigo y Recepción de Mercadería (Feature 15595) sigue sin aparecer en el query — se mantiene el último valor conocido (14%, 14 items, del 19 nov 2026). Cada item del checklist es un link directo al work item en Azure DevOps — clic para abrirlo en una pestaña nueva.</span>
+          El % de la barra es el promedio del % de todos los items de esa versión. Cobertura real (23 dic 2026, corrida automática): Infraestructura 14 items (93%, sin cambios), Gestión de usuarios y roles 35 items (100%, sin cambios), Reportes Conteo Diario y Especial 10 items (0%, todos "New" y sin asignar, sin cambios). Consulta de precios subió a 54 items y bajó a 96% (antes 53 items, 98%): se agregó 1 Problema nuevo (29251, asignado a Moises Ernesto Cuca Vas, Active → En Progreso 0%). Conteo diario y especial subió a 110 items y se mantiene en 94% (antes 109 items, 94%): se agregó 1 Problema nuevo (29584, Rodrigo Solis, Active → En Progreso 0%); además 4 items que estaban sin asignar pasaron a asignarse y a estado Active → En Progreso (0%), sin cambiar su % porque ya estaban en 0 (29441 y 29498 a Rodrigo Solis; 29471 y 29526 a Moises Ernesto Cuca Vas). Ningún item existente cambió de 100% o 50% en esta corrida. Recepción Zigo y Recepción de Mercadería (Feature 15595) sigue sin aparecer en el query — se mantiene el último valor conocido (14%, 14 items, del 19 nov 2026). Cada item del checklist es un link directo al work item en Azure DevOps — clic para abrirlo en una pestaña nueva.</span>
       </span>
-      <span class="info-label">Avance real desde Azure DevOps (17 dic 2026, actualización en vivo a pedido del usuario)</span>
+      <span class="info-label">Avance real desde Azure DevOps (23 dic 2026, corrida automática)</span>
     </div>
   </div>
 
@@ -269,7 +273,7 @@
 
   <div class="card table-scroll" id="tableCard" hidden>
     <table class="data-table">
-      <thead><tr><th>#</th><th>Versión</th><th>Componente</th><th>Sprints</th><th>Inicio</th><th>Fin</th><th>% completado</th><th>Tareas</th></tr></thead>
+      <thead><tr><th>#</th><th>Versión</th><th>Componente</th><th>Sprints</th><th>Inicio</th><th>Fin</th><th>Release a Prod</th><th>% completado</th><th>Tareas</th></tr></thead>
       <tbody id="tableBody"></tbody>
     </table>
   </div>
@@ -280,7 +284,19 @@
 (function(){
   var DAY = 86400000, WEEK = 7*DAY;
   var START = Date.UTC(2026,7,17); // 17 ago 2026, lunes
-  var TODAY = Date.UTC(2026,11,17); // 17 dic 2026
+  // "Hoy" = fecha actual del dispositivo de quien abre la página (no escribirla a mano).
+  var NOW = new Date();
+  var TODAY = Date.UTC(NOW.getFullYear(), NOW.getMonth(), NOW.getDate());
+
+  // HITOS: fecha real de release a Prod, por id de fila (ver MODS). Es una fecha fija:
+  // no se mueve al cambiar sprints ni el orden. Para agregar otro hito, sumar una línea.
+  // Ojo: en Date.UTC los meses van de 0 a 11 (11 = diciembre).
+  var RELEASES = {
+    v1:  Date.UTC(2026,10,27), // Versión 1 — 27 nov 2026
+    v2a: Date.UTC(2026,10,27), // Versión 2 (Gestión de usuarios y roles) — 27 nov 2026
+    v2b: Date.UTC(2026,10,27), // Versión 2 (Consulta de precios) — 27 nov 2026
+    v3:  Date.UTC(2026,11,16)  // Versión 3 — 16 dic 2026
+  };
   var DAY_PX = 16;
   var TOP_H = 60, CHECK_ITEM_H = 22, CHECK_PAD = 12;
 
@@ -332,8 +348,8 @@
       {t:'18712 — 1.6 [QA - Casos ] — Modelo Región → Tiendas y reasignación automática de Supervisor (3.6h) — Samuel Alejandro Ruiz Escalona, Closed → Completada (100%)', p:100, l:'C'},
       {t:'18714 — 1.8 [QA - Casos ] — Carga masiva de usuarios: carga de archivo/CSV y parseo tolerante (3h) — Samuel Alejandro Ruiz Escalona, Closed → Completada (100%)', p:100, l:'C'},
       {t:'18715 — 1.9 [QA - Casos ] — Carga masiva: validación previa y vista previa (6h) — Samuel Alejandro Ruiz Escalona, Closed → Completada (100%)', p:100, l:'C'},
-      {t:'18716 — 1.10 [QA - Casos ]  — Carga masiva: creación de pre-asignaciones y resumen de resultados (2.4h) — Samuel Alejandro Ruiz Escalona, Closed → Completada (100%)', p:100, l:'C'},
-      {t:'18717 — 1.11 [QA - Casos ]  — Enforcement de permisos por tienda/región en backend (seguridad) (9h) — Samuel Alejandro Ruiz Escalona, Closed → Completada (100%)', p:100, l:'C'},
+      {t:'18716 — 1.10 [QA - Casos ] — Carga masiva: creación de pre-asignaciones y resumen de resultados (2.4h) — Samuel Alejandro Ruiz Escalona, Closed → Completada (100%)', p:100, l:'C'},
+      {t:'18717 — 1.11 [QA - Casos ] — Enforcement de permisos por tienda/región en backend (seguridad) (9h) — Samuel Alejandro Ruiz Escalona, Closed → Completada (100%)', p:100, l:'C'},
       {t:'18759 — Revisar QA-Cases para TDD - Modulo 1 - Usuarios (sin estimar) — Moises Ernesto Cuca Vas, Closed → Completada (100%)', p:100, l:'C'},
       {t:'19789 — 1.11.1 [QA] MS Usuarios - Validación uso de API (24h) — Samuel Alejandro Ruiz Escalona, Closed → Completada (100%)', p:100, l:'C'},
       {t:'20422 — 1.1 — Login corporativo con Microsoft 365 - Custom Extensions (0h) — Rodrigo Solis, Closed → Completada (100%)', p:100, l:'C'},
@@ -403,7 +419,8 @@
       {t:'27862 — AKITO: manejo de errores para ventas ultimas 8 semanas (sin estimar) — Moises Ernesto Cuca Vas, Design → Nueva (0%)', p:0, l:'N'},
       {t:'27864 — AKITO: Mostrar estos campos en ventas últimas 8 semanas Total vendido (sin estimar) — Moises Ernesto Cuca Vas, Closed → Completada (100%)', p:100, l:'C'},
       {t:'28096 — AKITO- Mostrar Compras por subir separado y no considerarlo en las Existencias, además de incluir el tooltip de existencias (sin estimar) — Moises Ernesto Cuca Vas, Closed → Completada (100%)', p:100, l:'C'},
-      {t:'28450 — AKITO: Tránsito está mostrando duplicado el número [Problema] (sin estimar) — Moises Ernesto Cuca Vas, Closed → Completada (100%)', p:100, l:'C'}
+      {t:'28450 — AKITO: Tránsito está mostrando duplicado el número [Problema] (sin estimar) — Moises Ernesto Cuca Vas, Closed → Completada (100%)', p:100, l:'C'},
+      {t:'29251 — AKITO: Consulta- Busqueda de padre e hijo no funciona como akiconteosv1 [Problema] (sin estimar) — Moises Ernesto Cuca Vas, Active → En Progreso (0%)', p:0, l:'P'}
     ]},
     {id:'v3',  code:'Versión 3', label:'Conteo diario y especial (340h)', slot:4, source:'ado', feature:'15592', subtasks:[
       {t:'16366 — Creación de Conteo (sin estimar) — Rodrigo Solis, Closed → Completada (100%)', p:100, l:'C'},
@@ -497,21 +514,25 @@
       {t:'28350 — RELEASE - Conteos dev 4 — Infraestructura: count-srv y sku-count-srv en Terraform (dev) (sin estimar) — Moises Ernesto Cuca Vas, Closed → Completada (100%)', p:100, l:'C'},
       {t:'28351 — RELEASE - Conteos dev 5 — Azure DevOps: llaves, grupos de variables, pipelines y políticas (dev) (sin estimar) — Moises Ernesto Cuca Vas, Closed → Completada (100%)', p:100, l:'C'},
       {t:'28352 — RELEASE - Conteos dev 6 — Integrar la rama core (hasta la ola 6) en Dev (sin estimar) — Moises Ernesto Cuca Vas, Closed → Completada (100%)', p:100, l:'C'},
-      {t:'28353 — RELEASE - Conteos dev 7 — Prueba de humo en dev (sin estimar) — Moises Ernesto Cuca Vas, Ready → Completada (100%)', p:100, l:'C'},
-      {t:'28354 — RELEASE - Conteos dev 8 — Akamai: permitir DELETE en akito-dev para Conteos (sin estimar) — Moises Ernesto Cuca Vas, Ready → Completada (100%)', p:100, l:'C'},
-      {t:'28832 — 3.6.1.1 [QA] — Crear Conteo Especial y registrar escaneos (3.6.1) (sin estimar) — Samuel Alejandro Ruiz Escalona, Resolved → En Progreso (0%)', p:0, l:'P'},
+      {t:'28353 — RELEASE - Conteos dev 7 — Prueba de humo en dev (sin estimar) — Moises Ernesto Cuca Vas, Closed → Completada (100%)', p:100, l:'C'},
+      {t:'28354 — RELEASE - Conteos dev 8 — Akamai: permitir DELETE en akito-dev para Conteos (sin estimar) — Moises Ernesto Cuca Vas, Closed → Completada (100%)', p:100, l:'C'},
+      {t:'28832 — 3.6.1.1 [QA] — Crear Conteo Especial y registrar escaneos (3.6.1) (sin estimar) — Samuel Alejandro Ruiz Escalona, Closed → Completada (100%)', p:100, l:'C'},
       {t:'28833 — 3.6.2.2 [QA] — Enviar Conteo Especial: existencia, completar y diferencias (3.6.2) (sin estimar) — Samuel Alejandro Ruiz Escalona, Closed → Completada (100%)', p:100, l:'C'},
-      {t:'28834 — 3.6.3.1 [QA] — Cancelar Conteo Especial (3.6.3) (sin estimar) — Samuel Alejandro Ruiz Escalona, Resolved → En Progreso (0%)', p:0, l:'P'},
+      {t:'28834 — 3.6.3.1 [QA] — Cancelar Conteo Especial (3.6.3) (sin estimar) — Samuel Alejandro Ruiz Escalona, Closed → Completada (100%)', p:100, l:'C'},
       {t:'28835 — 3.6.4.1 [QA] — Listar Conteos Especiales por estado (3.6.4) (sin estimar) — Samuel Alejandro Ruiz Escalona, Closed → Completada (100%)', p:100, l:'C'},
-      {t:'28836 — 3.7.1.1 [QA] — Aviso y cierre automático en el proceso en segundo plano (3.7.1) (sin estimar) — Samuel Alejandro Ruiz Escalona, Ready → Completada (100%)', p:100, l:'C'},
+      {t:'28836 — 3.7.1.1 [QA] — Aviso y cierre automático en el proceso en segundo plano (3.7.1) (sin estimar) — Samuel Alejandro Ruiz Escalona, Closed → Completada (100%)', p:100, l:'C'},
       {t:'28847 — RELEASE - Conteos prod 1 — Roles beta: un gemelo beta por rol con los permisos de Conteos (sin estimar) — Rodrigo Solis, Closed → Completada (100%)', p:100, l:'C'},
       {t:'28848 — RELEASE - Conteos prod 2 — Configuración de prod en los pipelines (sin estimar) — Rodrigo Solis, Closed → Completada (100%)', p:100, l:'C'},
       {t:'28849 — RELEASE - Conteos prod 3 — Terraform prod: count-srv y sku-count-srv (sin estimar) — Rodrigo Solis, Closed → Completada (100%)', p:100, l:'C'},
       {t:'28850 — RELEASE - Conteos prod 4 — Llaves de prod, grupos de variables, permisos de akito-prod y políticas de main (sin estimar) — Rodrigo Solis, Closed → Completada (100%)', p:100, l:'C'},
       {t:'28851 — RELEASE - Conteos prod 5 — Promover Dev → main en los cinco repos (sin estimar) — Rodrigo Solis, Closed → Completada (100%)', p:100, l:'C'},
-      {t:'28852 — RELEASE - Conteos prod 6 — Prueba de humo en prod (sin estimar) — Rodrigo Solis, Active → En Progreso (0%)', p:0, l:'P'},
-      {t:'28853 — RELEASE - Conteos prod 7 — Akamai: permitir PUT y DELETE en akito.aki.com.gt para Conteos (sin estimar) — Rodrigo Solis, Ready → Completada (100%)', p:100, l:'C'},
-      {t:'29441 — AKITO – Actualizar y estandarizar el listado de tiendas [Problema] (sin estimar) — Sin asignar, New → Nueva (0%)', p:0, l:'N'}
+      {t:'28852 — RELEASE - Conteos prod 6 — Prueba de humo en prod (sin estimar) — Rodrigo Solis, Closed → Completada (100%)', p:100, l:'C'},
+      {t:'28853 — RELEASE - Conteos prod 7 — Akamai: permitir PUT y DELETE en akito.aki.com.gt para Conteos (sin estimar) — Rodrigo Solis, Closed → Completada (100%)', p:100, l:'C'},
+      {t:'29441 — AKITO – Actualizar y estandarizar el listado de tiendas [Problema] (sin estimar) — Rodrigo Solis, Active → En Progreso (0%)', p:0, l:'P'},
+      {t:'29471 — AKITO: Conteos- API para BI (sin estimar) — Moises Ernesto Cuca Vas, Active → En Progreso (0%)', p:0, l:'P'},
+      {t:'29498 — AKITO: No se visualizan las imágenes de los productos en la lista de SKUs [Problema] (sin estimar) — Rodrigo Solis, Active → En Progreso (0%)', p:0, l:'P'},
+      {t:'29526 — AKITO- Conteo especial: al ingresar padre o hijo solo se cuenta el hijo [Problema] (sin estimar) — Moises Ernesto Cuca Vas, Active → En Progreso (0%)', p:0, l:'P'},
+      {t:'29584 — AKITO - Verificacion Compras / Tránsitos para conteos [Problema] (sin estimar) — Rodrigo Solis, Active → En Progreso (0%)', p:0, l:'P'}
     ]},
     {id:'v4', code:'Versión 4', label:'Recepción Zigo y Recepción de Mercadería (360h)', slot:5, source:'ado', feature:'15595', subtasks:[
       {t:'26100 — 4.1 — Registro de verificacion de bultos (fase 1) (6h) — Sin asignar, New → Nueva (0%)', p:0, l:'N'},
@@ -744,6 +765,10 @@
       item.innerHTML = '<span class="swatch" style="background:var(--series-'+m.slot+')"></span><span>'+m.name+featHtml+'</span>';
       legend.appendChild(item);
     });
+    var msItem = document.createElement('div');
+    msItem.className = 'legend-item';
+    msItem.innerHTML = '<span class="legend-milestone"></span><span>Hito: release a Prod (fecha real)</span>';
+    legend.appendChild(msItem);
 
     // row controls
     var rc = document.getElementById('rowControls');
@@ -911,6 +936,21 @@
       attachDrag(handle, r.id);
 
       trackRow.appendChild(bar);
+
+      var relMs = RELEASES[r.id];
+      if (relMs !== undefined && relMs >= START && relMs < sched.timelineEnd) {
+        var relX = ((relMs - START) / DAY + 0.5) * DAY_PX; // centro del día
+        var ms1 = document.createElement('div');
+        ms1.className = 'milestone';
+        ms1.style.left = relX + 'px';
+        ms1.title = m.code + ' — Release a Prod: ' + fmtDate(relMs);
+        trackRow.appendChild(ms1);
+        var msLab = document.createElement('div');
+        msLab.className = 'milestone-label';
+        msLab.style.left = (relX + 4) + 'px';
+        msLab.textContent = 'Release a Prod · ' + fmtDateShort(relMs);
+        trackRow.appendChild(msLab);
+      }
       track.appendChild(trackRow);
     });
 
@@ -929,6 +969,7 @@
         s.sprints + ' sprint' + (s.sprints>1?'s':''),
         fmtDate(r.startMs),
         fmtDate(r.endMs),
+        RELEASES[r.id] !== undefined ? fmtDate(RELEASES[r.id]) : '—',
         pct + '%',
         dc ? (dc.done + '/' + dc.total) : '—'
       ];

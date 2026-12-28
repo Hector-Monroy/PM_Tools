@@ -161,7 +161,7 @@
 <script>
 /*__PROSONE_DATA_START__*/
 var PROSONE_DATA = [[2783, "P", "Factura de CS en HPOL", "C", "Andrés Wellmann", "2411071457N 2411072056A 2411181522N 2411212209A 2508221720D 2508272103A 2607081737Y 2608131354C 2608201638S 2608201649A 2608271648S 2609241636A 2609241717S 2610011642A 2610081644S 2610142114Y 2612282130C"], [14573, "U", "HPC - SFA - HH - Proceso automático tarjeta de crédito", "Y", "carlos.mendez", "2606181401N 2608061423A 2608271653S 2609042116A 2609241652S 2609301843Y"], [15780, "P", "Seguimiento: Nota de crédito no se puede ver en HH- NC no tienen serie ni numero de FEL.", "Y", "Denis Schuman", "2607151536N 2607151537A 2607301435S 2608201636A 2608271646S 2609241634Y"], [15958, "U", "Repositorios HPC-AKI-Prosone", "Y", "carlos.mendez", "2607161822N 2607161823A 2608271654S 2609171648Y"], [17257, "U", "TransactionalEmail: Correos de factura/nota se envían sin PDF adjunto cuando falla la generación, sin dejar log del error", "A", "carlos.mendez", "2608111909N 2608121843D 2608132345A 2608201718S 2608271635A 2608271716S 2609241634A 2609241718S 2610151556A 2611051659S 2611191849A 2612031810D 2612171835A"], [18460, "P", "HPC - SFA - HH - Foto del recibo no se esta guardando en HH", "Y", "Denis Schuman", "2608210032N 2608210032A 2610011645Y"], [19471, "P", "Documentos que no se pueden ver en las carpetas de la HH.", "Y", "Denis Schuman", "2609021752N 2609021752S 2609032117A 2609032117S 2609032118A 2609241651S 2610011638A 2610011653S 2610071830Y"], [21207, "U", "HH - cambios a listas (refresh y opción de ver todo)", "Y", "carlos.mendez", "2609171624N 2609232229D 2610071834A 2610151642S 2610221645A 2611051644S 2611191849A 2611252239S 2612031808Y"], [21226, "U", "HPC - HH - Nueva versión mantenimiento Android", "A", "carlos.mendez", "2609171658N 2609171658D 2610011700A 2611252240D 2612031811A 2612031841D 2612171836A"], [21636, "P", "Actualización de datos de contacto se revierte", "Y", "carlos.mendez", "2609232235N 2609232243A 2610142115S 2612031808Y"], [22087, "U", "HPC - HH - Tokens Neonet", "Y", "carlos.mendez", "2609301843N 2609301843D 2609301912A 2610151647S 2610282119A 2611051646Y"], [23941, "P", "HH - Bono no se consume en ambos pedidos al partir", "Y", "carlos.mendez", "2610231704N 2610231704A 2611051643S 2611191849A 2611252239S 2612031808Y"], [25096, "P", "Sincronizador - Links NeoLink pagados del día 1 al 9 del mes no pasan a L", "S", "carlos.mendez", "2611041611N 2611041634A 2611261826S 2611261826A 2612031811Y 2612152112S"], [25723, "P", "[HH][SFA Traslados] Actualización de contactos no se sincroniza con SAP y se revierte después de la carga masiva", "Y", "Denis Schuman", "2611112316N 2611261458A 2611261459S 2611261822A 2612031808Y"], [27877, "U", "HPC - SFA - HH - Botón OBTENER LINK solo para Neonet y link amarrado al pago", "A", "carlos.mendez", "2612021607N 2612031743D 2612031821A"], [27878, "U", "HPC - SFA - HH - Recibos con Neolink: restricción de pagos mixtos y regeneración de link vencido", "A", "carlos.mendez", "2612021607N 2612031743D 2612031840A"], [28053, "U", "La NC automática \"Bono Expo\" se emite por Q0.10 menos que la factura y deja saldo abierto", "C", "carlos.mendez", "2612021848N 2612022058D 2612031811A 2612031815C"]];
-var PROSONE_SNAPSHOT = "2612282136";
+var PROSONE_SNAPSHOT = "2612282354";
 // Items que solo cuentan los últimos N meses (id: meses)
 var PROSONE_CLIP_MONTHS = {"2783": 3};
 /*__PROSONE_DATA_END__*/
@@ -233,8 +233,8 @@ var PROSONE_CLIP_MONTHS = {"2783": 3};
   var snapD = new Date(NOW);
   document.getElementById('subtitle').innerHTML =
     'Board Prosone Team · Stories, área <b>Prosone</b> con tag <b>HPCR</b> (sin Prosone Soporte). Incluye User Stories y Problemas en Active, Resolved y Ready, más los que se cerraron en el último mes. '+
-    'Foto tomada de Azure DevOps el <b>'+snapD.getUTCDate()+' de '+MONTHS_L[snapD.getUTCMonth()].toLowerCase()+' de '+snapD.getUTCFullYear()+', '+
-    String(snapD.getUTCHours()).padStart(2,'0')+':'+String(snapD.getUTCMinutes()).padStart(2,'0')+'</b> (hora Guatemala).';
+    'Publicado el <b>'+snapD.getUTCDate()+' de '+MONTHS_L[snapD.getUTCMonth()].toLowerCase()+' de '+snapD.getUTCFullYear()+', '+
+    String(snapD.getUTCHours()).padStart(2,'0')+':'+String(snapD.getUTCMinutes()).padStart(2,'0')+'</b> (hora Guatemala), con los datos de Azure DevOps de ese momento.';
 
   function avg(arr){ return arr.length ? arr.reduce(function(a,b){return a+b;},0)/arr.length : 0; }
   (function(){
@@ -252,7 +252,7 @@ var PROSONE_CLIP_MONTHS = {"2783": 3};
              '<div class="stat-value">'+t.v+'</div><div class="stat-sub">'+t.sub+'</div></div>';
     }).join('');
     html += '<div class="stat-tile"><div class="stat-label">Promedio en Active</div><div class="stat-value">'+fmtN(act)+' d</div><div class="stat-sub">días hábiles por item</div></div>';
-    html += '<div class="stat-tile"><div class="stat-label">Promedio en Resolved</div><div class="stat-value">'+fmtN(qa)+' d</div><div class="stat-sub">días hábiles esperando QA</div></div>';
+    html += '<div class="stat-tile"><div class="stat-label">Promedio en Resolved</div><div class="stat-value">'+fmtN(qa)+' d</div><div class="stat-sub">días hábiles en QA</div></div>';
     document.getElementById('stats').innerHTML = html;
   })();
 

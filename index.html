@@ -28,15 +28,18 @@ iframe[hidden] { display:none; }
 <nav role="tablist">
 <span class="brand">Gantt</span>
 <a href="#akito" role="tab" data-tab="akito">AKITO</a>
-<a href="#prosone" role="tab" data-tab="prosone">Prosone</a>
+<a href="#prosone" role="tab" data-tab="prosone">Prosone AKI</a>
+  <a href="#comercial" role="tab" data-tab="comercial">Prosone Comercial</a>
 </nav>
 <main>
 <iframe id="frame-akito" title="Gantt AKITO" data-src="akito.html" hidden></iframe>
-<iframe id="frame-prosone" title="Gantt Prosone" data-src="prosone.html" hidden></iframe>
+<iframe id="frame-prosone" title="Gantt Prosone AKI" data-src="prosone.html" hidden></iframe>
+  <iframe id="frame-comercial" title="Gantt Prosone Comercial" data-src="prosone-comercial.html" hidden></iframe>
 </main>
 <script>
 (function(){
-var TABS = ['akito','prosone'];
+var TABS = ['akito','prosone','comercial'];
+  var NAMES = {akito:'AKITO', prosone:'Prosone AKI', comercial:'Prosone Comercial'};
 function show(){
 var t = (location.hash || '#akito').slice(1);
 if (TABS.indexOf(t) < 0) t = 'akito';
@@ -46,7 +49,7 @@ if (on && !f.getAttribute('src')) f.setAttribute('src', f.dataset.src); // se ca
 f.hidden = !on;
 document.querySelector('[data-tab="'+k+'"]').setAttribute('aria-selected', on ? 'true' : 'false');
 });
-document.title = 'Gantt ' + (t==='akito' ? 'AKITO' : 'Prosone');
+document.title = 'Gantt ' + NAMES[t];
 }
 window.addEventListener('hashchange', show);
 show();

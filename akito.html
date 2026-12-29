@@ -196,6 +196,13 @@
 
   .milestone { position:absolute; top:22px; width:16px; height:16px; margin-left:-8px; background: var(--text-primary); border:2px solid var(--surface-1); border-radius:3px; transform: rotate(45deg); z-index:3; }
   .milestone-label { position:absolute; top:46px; height:13px; line-height:13px; transform: translateX(-100%); font-size:10.5px; font-weight:700; color: var(--text-primary); white-space:nowrap; z-index:3; pointer-events:none; }
+  .milestone.has-detail { cursor:pointer; }
+  .milestone.has-detail:hover, .milestone.has-detail:focus { outline:2px solid var(--series-1); outline-offset:1px; }
+  .release-pop { position:fixed; z-index:50; width:min(460px, calc(100vw - 16px)); max-height:calc(100vh - 16px); overflow-y:auto; background:var(--surface-1); border:1px solid var(--border); border-radius:10px; padding:12px 14px; font-size:12.5px; line-height:1.45; color:var(--text-secondary); box-shadow:0 8px 24px rgba(0,0,0,0.18); }
+  .release-pop b { color:var(--text-primary); }
+  .release-pop ul { margin:8px 0 0 0; padding-left:18px; }
+  .release-pop li { margin-bottom:5px; }
+  .release-pop a { color:var(--series-1); font-weight:600; }
   .legend-milestone { width:9px; height:9px; margin:0 1px; background: var(--text-primary); border-radius:2px; transform: rotate(45deg); flex-shrink:0; }
 
   table.data-table { width:100%; border-collapse:collapse; font-size:12.5px; }
@@ -246,9 +253,9 @@
             <li><b>En Progreso (0%):</b> Rodrigo Solis o Moises Ernesto Cuca Vas en estado Active; Samuel en estado Active o Resolved.</li>
             <li><b>Nueva (0%):</b> estado New o Design de cualquiera de los tres, y cualquier item sin asignar o asignado a alguien que no es parte del equipo de desarrollo (por ejemplo, quien crea los Features).</li>
           </ul>
-          El % de la barra es el promedio del % de todos los items de esa versión. Cobertura real (28 dic 2026, corrida automática): Infraestructura 14 items (93%, sin cambios), Gestión de usuarios y roles 35 items (100%, sin cambios), Consulta de precios 54 items (96%, sin cambios), Reportes Conteo Diario y Especial 10 items (0%, todos "New" y sin asignar, sin cambios). Conteo diario y especial se mantiene en 110 items y subió a 95% (antes 94%): 2 Problemas que ya existían (29498 y 29584, ambos Rodrigo Solis) pasaron de Active a Closed → Completada (100%). Ningún item nuevo ni eliminado en esta corrida; ningún otro item cambió de estado. Recepción Zigo y Recepción de Mercadería (Feature 15595) sigue sin aparecer en el query — se mantiene el último valor conocido (14%, 14 items, del 19 nov 2026). Cada item del checklist es un link directo al work item en Azure DevOps — clic para abrirlo en una pestaña nueva.</span>
+          El % de la barra es el promedio del % de todos los items de esa versión. Cobertura real (29 dic 2026, corrida automática): Infraestructura 14 items (93%, sin cambios), Gestión de usuarios y roles 35 items (100%, sin cambios), Reportes Conteo Diario y Especial 10 items (0%, todos "New" y sin asignar, sin cambios). Consulta de precios se mantiene en 54 items y subió a 98% (antes 96%): el Problema 29251 (Moises Ernesto Cuca Vas) pasó de Active a Ready → Completada (100%). Conteo diario y especial se mantiene en 110 items y subió a 97% (antes 95%): 2 Problemas (29441 y 29526, Rodrigo Solis y Moises Ernesto Cuca Vas) pasaron de Active a Ready → Completada (100%). Ningún item nuevo ni eliminado en esta corrida; ningún otro item cambió de estado. Recepción Zigo y Recepción de Mercadería (Feature 15595) sigue sin aparecer en el query — se mantiene el último valor conocido (14%, 14 items, del 19 nov 2026). Cada item del checklist es un link directo al work item en Azure DevOps — clic para abrirlo en una pestaña nueva.</span>
       </span>
-      <span class="info-label">Avance real desde Azure DevOps (28 dic 2026, corrida automática)</span>
+      <span class="info-label">Avance real desde Azure DevOps (29 dic 2026, corrida automática)</span>
     </div>
   </div>
 
@@ -297,6 +304,19 @@
     v2b: Date.UTC(2026,10,27), // Versión 2 (Consulta de precios) — 27 nov 2026
     v3:  Date.UTC(2026,11,16)  // Versión 3 — 16 dic 2026
   };
+  // HITOS ADICIONALES: releases a Prod posteriores al de la versión. Se dibujan en la fila indicada
+  // y al pasar el mouse (o tocar) el rombo se muestra lo que incluyó. items: [tipo, ID de ADO, título].
+  var EXTRA_RELEASES = [
+    {row:'v3', date:Date.UTC(2026,11,28), items:[ // 28 dic 2026
+      ['Problema','29441','AKITO – Actualizar y estandarizar el listado de tiendas'],
+      ['Problema','29585','AKITO - Agregar dominio ec y usuarios contabilidad'],
+      ['Problema','29584','AKITO - Verificacion Compras / Tránsitos para conteos'],
+      ['Problema','29498','AKITO: No se visualizan las imágenes de los productos en la lista de SKUs'],
+      ['User Story','29471','AKITO: Conteos- API para BI'],
+      ['Problema','29526','AKITO- Conteo especial: al ingresar padre o hijo solo se cuenta el hijo'],
+      ['Problema','29251','AKITO: Consulta- Busqueda de padre e hijo no funciona como akiconteosv1']
+    ]}
+  ];
   var DAY_PX = 16;
   var TOP_H = 60, CHECK_ITEM_H = 22, CHECK_PAD = 12;
 
@@ -420,7 +440,7 @@
       {t:'27864 — AKITO: Mostrar estos campos en ventas últimas 8 semanas Total vendido (sin estimar) — Moises Ernesto Cuca Vas, Closed → Completada (100%)', p:100, l:'C'},
       {t:'28096 — AKITO- Mostrar Compras por subir separado y no considerarlo en las Existencias, además de incluir el tooltip de existencias (sin estimar) — Moises Ernesto Cuca Vas, Closed → Completada (100%)', p:100, l:'C'},
       {t:'28450 — AKITO: Tránsito está mostrando duplicado el número [Problema] (sin estimar) — Moises Ernesto Cuca Vas, Closed → Completada (100%)', p:100, l:'C'},
-      {t:'29251 — AKITO: Consulta- Busqueda de padre e hijo no funciona como akiconteosv1 [Problema] (sin estimar) — Moises Ernesto Cuca Vas, Active → En Progreso (0%)', p:0, l:'P'}
+      {t:'29251 — AKITO: Consulta- Busqueda de padre e hijo no funciona como akiconteosv1 [Problema] (sin estimar) — Moises Ernesto Cuca Vas, Ready → Completada (100%)', p:100, l:'C'}
     ]},
     {id:'v3',  code:'Versión 3', label:'Conteo diario y especial (340h)', slot:4, source:'ado', feature:'15592', subtasks:[
       {t:'16366 — Creación de Conteo (sin estimar) — Rodrigo Solis, Closed → Completada (100%)', p:100, l:'C'},
@@ -528,10 +548,10 @@
       {t:'28851 — RELEASE - Conteos prod 5 — Promover Dev → main en los cinco repos (sin estimar) — Rodrigo Solis, Closed → Completada (100%)', p:100, l:'C'},
       {t:'28852 — RELEASE - Conteos prod 6 — Prueba de humo en prod (sin estimar) — Rodrigo Solis, Closed → Completada (100%)', p:100, l:'C'},
       {t:'28853 — RELEASE - Conteos prod 7 — Akamai: permitir PUT y DELETE en akito.aki.com.gt para Conteos (sin estimar) — Rodrigo Solis, Closed → Completada (100%)', p:100, l:'C'},
-      {t:'29441 — AKITO – Actualizar y estandarizar el listado de tiendas [Problema] (sin estimar) — Rodrigo Solis, Active → En Progreso (0%)', p:0, l:'P'},
+      {t:'29441 — AKITO – Actualizar y estandarizar el listado de tiendas [Problema] (sin estimar) — Rodrigo Solis, Ready → Completada (100%)', p:100, l:'C'},
       {t:'29471 — AKITO: Conteos- API para BI (sin estimar) — Moises Ernesto Cuca Vas, Active → En Progreso (0%)', p:0, l:'P'},
       {t:'29498 — AKITO: No se visualizan las imágenes de los productos en la lista de SKUs [Problema] (sin estimar) — Rodrigo Solis, Closed → Completada (100%)', p:100, l:'C'},
-      {t:'29526 — AKITO- Conteo especial: al ingresar padre o hijo solo se cuenta el hijo [Problema] (sin estimar) — Moises Ernesto Cuca Vas, Active → En Progreso (0%)', p:0, l:'P'},
+      {t:'29526 — AKITO- Conteo especial: al ingresar padre o hijo solo se cuenta el hijo [Problema] (sin estimar) — Moises Ernesto Cuca Vas, Ready → Completada (100%)', p:100, l:'C'},
       {t:'29584 — AKITO - Verificacion Compras / Tránsitos para conteos [Problema] (sin estimar) — Rodrigo Solis, Closed → Completada (100%)', p:100, l:'C'}
     ]},
     {id:'v4', code:'Versión 4', label:'Recepción Zigo y Recepción de Mercadería (360h)', slot:5, source:'ado', feature:'15595', subtasks:[
@@ -731,7 +751,40 @@
   }
   window.toggleTable = toggleTable;
 
+  // Detalle de un release (popover). Va en <body> para que el scroll del Gantt no lo recorte.
+  var relPop = document.createElement('div');
+  relPop.className = 'release-pop';
+  relPop.hidden = true;
+  document.getElementById('app').appendChild(relPop);
+  var relPopTimer = null;
+  function hideRelease(){ clearTimeout(relPopTimer); relPop.hidden = true; }
+  function hideReleaseSoon(){ clearTimeout(relPopTimer); relPopTimer = setTimeout(hideRelease, 250); }
+  function showRelease(el, rel){
+    clearTimeout(relPopTimer);
+    relPop.innerHTML = '<b>Release a Prod · ' + fmtDate(rel.date) + '</b> (' + rel.items.length + ' items)<ul>' +
+      rel.items.map(function(it){
+        return '<li><a href="' + ADO_WORKITEM_BASE + it[1] + '" target="_blank" rel="noopener noreferrer">' +
+          escapeHtml(it[0] + ' ' + it[1]) + '</a>: ' + escapeHtml(it[2]) + '</li>';
+      }).join('') + '</ul>';
+    relPop.hidden = false;
+    var b = el.getBoundingClientRect(), w = relPop.offsetWidth, h = relPop.offsetHeight;
+    var vw = document.documentElement.clientWidth, vh = window.innerHeight;
+    var top = b.bottom + 6;
+    if (top + h > vh - 8) top = b.top - 6 - h;
+    relPop.style.top = Math.max(8, Math.min(top, vh - 8 - h)) + 'px';
+    relPop.style.left = Math.max(8, Math.min(b.left + b.width/2 - w/2, vw - 8 - w)) + 'px';
+  }
+  relPop.addEventListener('mouseenter', function(){ clearTimeout(relPopTimer); });
+  relPop.addEventListener('mouseleave', hideReleaseSoon);
+  window.addEventListener('scroll', function(e){ if (e.target !== relPop) hideRelease(); }, true);
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') hideRelease(); });
+  document.addEventListener('click', function(e){
+    if (e.target.closest && (e.target.closest('.release-pop') || e.target.closest('.has-detail'))) return;
+    hideRelease();
+  });
+
   function render(){
+    hideRelease();
     var sched = schedule();
     var rows = sched.rows;
     var totalDays = (sched.timelineEnd - START) / DAY;
@@ -951,6 +1004,26 @@
         msLab.textContent = 'Release a Prod · ' + fmtDateShort(relMs);
         trackRow.appendChild(msLab);
       }
+      EXTRA_RELEASES.forEach(function(rel){
+        if (rel.row !== r.id || rel.date < START || rel.date >= sched.timelineEnd) return;
+        var x = ((rel.date - START) / DAY + 0.5) * DAY_PX;
+        var dm = document.createElement('div');
+        dm.className = 'milestone has-detail';
+        dm.style.left = x + 'px';
+        dm.tabIndex = 0;
+        dm.setAttribute('role', 'button');
+        dm.setAttribute('aria-label', 'Release a Prod ' + fmtDate(rel.date) + ': ver detalle');
+        dm.addEventListener('mouseenter', function(){ showRelease(dm, rel); });
+        dm.addEventListener('mouseleave', hideReleaseSoon);
+        dm.addEventListener('focus', function(){ showRelease(dm, rel); });
+        dm.addEventListener('click', function(){ showRelease(dm, rel); });
+        trackRow.appendChild(dm);
+        var dl = document.createElement('div');
+        dl.className = 'milestone-label';
+        dl.style.left = (x + 4) + 'px';
+        dl.textContent = 'Release a Prod · ' + fmtDateShort(rel.date);
+        trackRow.appendChild(dl);
+      });
       track.appendChild(trackRow);
     });
 
@@ -969,7 +1042,9 @@
         s.sprints + ' sprint' + (s.sprints>1?'s':''),
         fmtDate(r.startMs),
         fmtDate(r.endMs),
-        RELEASES[r.id] !== undefined ? fmtDate(RELEASES[r.id]) : '—',
+        (RELEASES[r.id] !== undefined ? [RELEASES[r.id]] : []).concat(
+          EXTRA_RELEASES.filter(function(x){ return x.row === r.id; }).map(function(x){ return x.date; })
+        ).map(fmtDate).join(' · ') || '—',
         pct + '%',
         dc ? (dc.done + '/' + dc.total) : '—'
       ];
